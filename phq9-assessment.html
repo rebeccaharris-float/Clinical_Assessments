@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHQ-9 - Depression Assessment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #673AB7;
+            padding-bottom: 10px;
+        }
+        .instructions {
+            background-color: #ede7f6;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .patient-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #fafafa;
+            border-radius: 5px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .question-container {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #fafafa;
+            border-radius: 5px;
+            border-left: 4px solid #673AB7;
+        }
+        .question {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background-color: white;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option:hover {
+            border-color: #673AB7;
+            background-color: #ede7f6;
+        }
+        .option input[type="radio"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .option.selected {
+            border-color: #673AB7;
+            background-color: #ede7f6;
+            font-weight: bold;
+        }
+        .functional-impairment {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #fff3e0;
+            border-radius: 5px;
+            border-left: 4px solid #FF9800;
+        }
+        .functional-impairment .question {
+            color: #E65100;
+        }
+        button {
+            background-color: #673AB7;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #5E35B1;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            display: none;
+        }
+        .score-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .score-value {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .severity-none-minimal {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+        .severity-mild {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+        .severity-moderate {
+            background-color: #ffe0b2;
+            color: #e65100;
+        }
+        .severity-moderately-severe {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        .severity-severe {
+            background-color: #ef9a9a;
+            color: #b71c1c;
+        }
+        .interpretation {
+            background-color: #e8eaf6;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .suicide-risk {
+            background-color: #ffebee;
+            border: 2px solid #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .suicide-risk h3 {
+            color: #c62828;
+            margin-top: 0;
+        }
+        .error {
+            color: #d32f2f;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+        .progress {
+            margin: 20px 0;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #673AB7;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>PHQ-9: Patient Health Questionnaire for Depression</h1>
+        
+        <div class="instructions">
+            <strong>Instructions:</strong> Over the last 2 weeks, how often have you been bothered by any of the following problems?
+        </div>
+
+        <div class="patient-info">
+            <div class="form-group">
+                <label for="patientId">Patient ID:</label>
+                <input type="text" id="patientId" placeholder="Enter patient ID">
+            </div>
+            <div class="form-group">
+                <label for="assessmentDate">Assessment Date:</label>
+                <input type="date" id="assessmentDate">
+            </div>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">0 of 10 questions answered</div>
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <div class="question-container">
+            <div class="question">1. Little interest or pleasure in doing things</div>
+            <div class="options">
+                <label class="option" data-question="1">
+                    <input type="radio" name="q1" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="1">
+                    <input type="radio" name="q1" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="1">
+                    <input type="radio" name="q1" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="1">
+                    <input type="radio" name="q1" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">2. Feeling down, depressed, or hopeless</div>
+            <div class="options">
+                <label class="option" data-question="2">
+                    <input type="radio" name="q2" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="2">
+                    <input type="radio" name="q2" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="2">
+                    <input type="radio" name="q2" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="2">
+                    <input type="radio" name="q2" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">3. Trouble falling or staying asleep, or sleeping too much</div>
+            <div class="options">
+                <label class="option" data-question="3">
+                    <input type="radio" name="q3" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="3">
+                    <input type="radio" name="q3" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="3">
+                    <input type="radio" name="q3" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="3">
+                    <input type="radio" name="q3" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">4. Feeling tired or having little energy</div>
+            <div class="options">
+                <label class="option" data-question="4">
+                    <input type="radio" name="q4" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="4">
+                    <input type="radio" name="q4" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="4">
+                    <input type="radio" name="q4" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="4">
+                    <input type="radio" name="q4" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">5. Poor appetite or overeating</div>
+            <div class="options">
+                <label class="option" data-question="5">
+                    <input type="radio" name="q5" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="5">
+                    <input type="radio" name="q5" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="5">
+                    <input type="radio" name="q5" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="5">
+                    <input type="radio" name="q5" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">6. Feeling bad about yourself — or that you are a failure or have let yourself or your family down</div>
+            <div class="options">
+                <label class="option" data-question="6">
+                    <input type="radio" name="q6" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="6">
+                    <input type="radio" name="q6" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="6">
+                    <input type="radio" name="q6" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="6">
+                    <input type="radio" name="q6" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">7. Trouble concentrating on things, such as reading the newspaper or watching television</div>
+            <div class="options">
+                <label class="option" data-question="7">
+                    <input type="radio" name="q7" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="7">
+                    <input type="radio" name="q7" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="7">
+                    <input type="radio" name="q7" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="7">
+                    <input type="radio" name="q7" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">8. Moving or speaking so slowly that other people could have noticed. Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual</div>
+            <div class="options">
+                <label class="option" data-question="8">
+                    <input type="radio" name="q8" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="8">
+                    <input type="radio" name="q8" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="8">
+                    <input type="radio" name="q8" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="8">
+                    <input type="radio" name="q8" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">9. Thoughts that you would be better off dead, or of hurting yourself in some way</div>
+            <div class="options">
+                <label class="option" data-question="9">
+                    <input type="radio" name="q9" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="9">
+                    <input type="radio" name="q9" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="9">
+                    <input type="radio" name="q9" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="9">
+                    <input type="radio" name="q9" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="functional-impairment">
+            <div class="question">10. If you checked off any problems, how difficult have these problems made it for you to do your work, take care of things at home, or get along with other people?</div>
+            <div class="options">
+                <label class="option" data-question="10">
+                    <input type="radio" name="q10" value="0">
+                    <span>Not difficult at all</span>
+                </label>
+                <label class="option" data-question="10">
+                    <input type="radio" name="q10" value="1">
+                    <span>Somewhat difficult</span>
+                </label>
+                <label class="option" data-question="10">
+                    <input type="radio" name="q10" value="2">
+                    <span>Very difficult</span>
+                </label>
+                <label class="option" data-question="10">
+                    <input type="radio" name="q10" value="3">
+                    <span>Extremely difficult</span>
+                </label>
+            </div>
+        </div>
+
+        <button id="calculateBtn" onclick="calculateScore()">Calculate PHQ-9 Score</button>
+        
+        <div class="results" id="results">
+            <h2>Assessment Results</h2>
+            <p><strong>Patient ID:</strong> <span id="resultPatientId"></span></p>
+            <p><strong>Date:</strong> <span id="resultDate"></span></p>
+            <p><strong>Time:</strong> <span id="resultTime"></span></p>
+            
+            <div class="score-box" id="scoreBox">
+                <div>PHQ-9 Total Score</div>
+                <div class="score-value" id="totalScore">0</div>
+                <div id="severityLevel"></div>
+            </div>
+            
+            <div id="suicideRisk" class="suicide-risk" style="display: none;">
+                <h3>⚠️ Suicide Risk Alert</h3>
+                <p id="suicideRiskText"></p>
+            </div>
+            
+            <div class="interpretation">
+                <h3>Clinical Interpretation</h3>
+                <div id="interpretation"></div>
+            </div>
+            
+            <div class="interpretation">
+                <h3>Functional Impairment</h3>
+                <p><strong>Difficulty Level:</strong> <span id="functionalImpairment"></span></p>
+            </div>
+            
+            <h3>Individual Item Scores</h3>
+            <div id="itemScores"></div>
+        </div>
+    </div>
+
+    <script>
+        const dateInput = document.getElementById('assessmentDate');
+        dateInput.valueAsDate = new Date();
+
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.getAttribute('data-question');
+                const radioName = 'q' + question;
+                
+                document.querySelectorAll(`.option[data-question="${question}"]`).forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+                
+                updateProgress();
+            });
+        });
+
+        function updateProgress() {
+            let answered = 0;
+            for (let i = 1; i <= 10; i++) {
+                if (document.querySelector(`input[name="q${i}"]:checked`)) {
+                    answered++;
+                }
+            }
+            
+            const percentage = (answered / 10) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${answered} of 10 questions answered`;
+        }
+
+        function calculateScore() {
+            const patientId = document.getElementById('patientId').value;
+            const date = document.getElementById('assessmentDate').value;
+            const errorDiv = document.getElementById('error');
+            
+            errorDiv.style.display = 'none';
+            
+            if (!patientId) {
+                errorDiv.textContent = 'Please enter a Patient ID';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!date) {
+                errorDiv.textContent = 'Please select an assessment date';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            let totalScore = 0;
+            let allAnswered = true;
+            const itemScores = [];
+            
+            for (let i = 1; i <= 9; i++) {
+                const answer = document.querySelector(`input[name="q${i}"]:checked`);
+                if (answer) {
+                    const score = parseInt(answer.value);
+                    totalScore += score;
+                    itemScores.push({question: i, score: score});
+                } else {
+                    allAnswered = false;
+                }
+            }
+            
+            const functionalAnswer = document.querySelector(`input[name="q10"]:checked`);
+            let functionalScore = null;
+            if (functionalAnswer) {
+                functionalScore = parseInt(functionalAnswer.value);
+            } else {
+                allAnswered = false;
+            }
+            
+            if (!allAnswered) {
+                errorDiv.textContent = 'Please answer all questions before calculating the score';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            const now = new Date();
+            const time = now.toLocaleTimeString();
+            
+            document.getElementById('resultPatientId').textContent = patientId;
+            document.getElementById('resultDate').textContent = date;
+            document.getElementById('resultTime').textContent = time;
+            document.getElementById('totalScore').textContent = totalScore;
+            
+            const scoreBox = document.getElementById('scoreBox');
+            scoreBox.className = 'score-box';
+            
+            // Check for suicide risk (question 9)
+            const q9Answer = document.querySelector(`input[name="q9"]:checked`);
+            const suicideRiskDiv = document.getElementById('suicideRisk');
+            if (q9Answer && parseInt(q9Answer.value) > 0) {
+                const q9Score = parseInt(q9Answer.value);
+                let riskText = '';
+                if (q9Score === 1) {
+                    riskText = 'Patient endorsed thoughts of being better off dead or self-harm on several days. Clinical evaluation for suicide risk is recommended.';
+                } else if (q9Score === 2) {
+                    riskText = 'Patient endorsed thoughts of being better off dead or self-harm more than half the days. Immediate clinical evaluation for suicide risk is strongly recommended.';
+                } else {
+                    riskText = 'Patient endorsed thoughts of being better off dead or self-harm nearly every day. IMMEDIATE clinical evaluation and suicide risk assessment is required.';
+                }
+                document.getElementById('suicideRiskText').textContent = riskText;
+                suicideRiskDiv.style.display = 'block';
+            } else {
+                suicideRiskDiv.style.display = 'none';
+            }
+            
+            let severity = '';
+            let interpretation = '';
+            
+            if (totalScore <= 4) {
+                severity = 'None-Minimal';
+                scoreBox.classList.add('severity-none-minimal');
+                interpretation = '<p><strong>Score Range: 0-4 (None-Minimal Depression)</strong></p>' +
+                    '<p>The score suggests minimal or no depression. No treatment is typically necessary. ' +
+                    'Continue to monitor if symptoms change.</p>';
+            } else if (totalScore <= 9) {
+                severity = 'Mild Depression';
+                scoreBox.classList.add('severity-mild');
+                interpretation = '<p><strong>Score Range: 5-9 (Mild Depression)</strong></p>' +
+                    '<p>The score suggests mild depression. Watchful waiting with repeat PHQ-9 at follow-up may be appropriate. ' +
+                    'Consider counseling, self-help resources, or follow-up evaluation.</p>';
+            } else if (totalScore <= 14) {
+                severity = 'Moderate Depression';
+                scoreBox.classList.add('severity-moderate');
+                interpretation = '<p><strong>Score Range: 10-14 (Moderate Depression)</strong></p>' +
+                    '<p>The score suggests moderate depression. Treatment plan should be considered, including counseling, ' +
+                    'psychotherapy, and/or pharmacotherapy. Close follow-up is recommended.</p>';
+            } else if (totalScore <= 19) {
+                severity = 'Moderately Severe Depression';
+                scoreBox.classList.add('severity-moderately-severe');
+                interpretation = '<p><strong>Score Range: 15-19 (Moderately Severe Depression)</strong></p>' +
+                    '<p>The score suggests moderately severe depression. Active treatment with psychotherapy and/or pharmacotherapy ' +
+                    'is warranted. Consider referral to mental health specialist.</p>';
+            } else {
+                severity = 'Severe Depression';
+                scoreBox.classList.add('severity-severe');
+                interpretation = '<p><strong>Score Range: 20-27 (Severe Depression)</strong></p>' +
+                    '<p>The score suggests severe depression. Immediate initiation of pharmacotherapy and/or psychotherapy is indicated. ' +
+                    'Expedited referral to a mental health specialist is strongly recommended. Consider hospitalization if severe impairment or suicide risk.</p>';
+            }
+            
+            document.getElementById('severityLevel').textContent = severity;
+            document.getElementById('interpretation').innerHTML = interpretation;
+            
+            // Functional impairment
+            const functionalTexts = ['Not difficult at all', 'Somewhat difficult', 'Very difficult', 'Extremely difficult'];
+            document.getElementById('functionalImpairment').textContent = functionalTexts[functionalScore];
+            
+            let itemScoresHTML = '<ul>';
+            const questionTexts = [
+                'Little interest or pleasure',
+                'Feeling down/depressed/hopeless',
+                'Sleep problems',
+                'Feeling tired/little energy',
+                'Appetite problems',
+                'Feeling bad about self',
+                'Concentration problems',
+                'Psychomotor changes',
+                'Suicidal thoughts'
+            ];
+            itemScores.forEach(item => {
+                itemScoresHTML += `<li><strong>Q${item.question}:</strong> ${questionTexts[item.question - 1]} - ${item.score} points</li>`;
+            });
+            itemScoresHTML += '</ul>';
+            document.getElementById('itemScores').innerHTML = itemScoresHTML;
+            
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

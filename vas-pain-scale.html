@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Analog Scale (VAS) - Pain Assessment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .instructions {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .vas-container {
+            margin: 40px 0;
+        }
+        .scale-line {
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, #4CAF50, #FFC107, #F44336);
+            position: relative;
+            margin: 30px 0;
+        }
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .slider-container {
+            position: relative;
+            margin: 20px 0;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            background: #2196F3;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            background: #2196F3;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .score-display {
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #2196F3;
+            margin: 20px 0;
+        }
+        .score-label {
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .pain-descriptor {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .markers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: -15px;
+        }
+        .marker {
+            width: 2px;
+            height: 15px;
+            background-color: #333;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            display: none;
+        }
+        .patient-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Visual Analog Scale (VAS) for Pain Assessment</h1>
+        
+        <div class="instructions">
+            <strong>Instructions:</strong> Move the slider to indicate your current level of pain. 
+            0 represents "No Pain" and 10 represents "Worst Pain Imaginable."
+        </div>
+
+        <div class="patient-info">
+            <div class="form-group">
+                <label for="patientId">Patient ID:</label>
+                <input type="text" id="patientId" placeholder="Enter patient ID">
+            </div>
+            <div class="form-group">
+                <label for="assessmentDate">Assessment Date:</label>
+                <input type="date" id="assessmentDate">
+            </div>
+        </div>
+
+        <div class="vas-container">
+            <div class="score-label">Current Pain Level</div>
+            <div class="score-display" id="scoreDisplay">0</div>
+            
+            <div class="slider-container">
+                <div class="scale-line"></div>
+                <div class="markers">
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                    <div class="marker"></div>
+                </div>
+                <input type="range" id="painSlider" min="0" max="100" value="0" step="1">
+            </div>
+            
+            <div class="scale-labels">
+                <span style="color: #4CAF50;">0 - No Pain</span>
+                <span style="color: #F44336;">10 - Worst Pain Imaginable</span>
+            </div>
+            
+            <div class="pain-descriptor" id="painDescriptor" style="background-color: #e8f5e9; color: #2e7d32;">
+                No Pain
+            </div>
+        </div>
+
+        <button onclick="recordAssessment()">Record Assessment</button>
+        
+        <div class="results" id="results">
+            <h3>Assessment Recorded</h3>
+            <p><strong>Patient ID:</strong> <span id="resultPatientId"></span></p>
+            <p><strong>Date:</strong> <span id="resultDate"></span></p>
+            <p><strong>Time:</strong> <span id="resultTime"></span></p>
+            <p><strong>VAS Score:</strong> <span id="resultScore"></span> / 10</p>
+            <p><strong>Pain Classification:</strong> <span id="resultClassification"></span></p>
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('painSlider');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const painDescriptor = document.getElementById('painDescriptor');
+        const dateInput = document.getElementById('assessmentDate');
+
+        // Set default date to today
+        dateInput.valueAsDate = new Date();
+
+        slider.addEventListener('input', function() {
+            const value = this.value / 10;
+            const displayValue = value.toFixed(1);
+            scoreDisplay.textContent = displayValue;
+            
+            updatePainDescriptor(value);
+        });
+
+        function updatePainDescriptor(value) {
+            let description = '';
+            let bgColor = '';
+            let textColor = '';
+            
+            if (value === 0) {
+                description = 'No Pain';
+                bgColor = '#e8f5e9';
+                textColor = '#2e7d32';
+            } else if (value <= 3) {
+                description = 'Mild Pain';
+                bgColor = '#fff9c4';
+                textColor = '#f57f17';
+            } else if (value <= 6) {
+                description = 'Moderate Pain';
+                bgColor = '#ffe0b2';
+                textColor = '#e65100';
+            } else if (value <= 8) {
+                description = 'Severe Pain';
+                bgColor = '#ffcdd2';
+                textColor = '#c62828';
+            } else {
+                description = 'Very Severe Pain';
+                bgColor = '#ef9a9a';
+                textColor = '#b71c1c';
+            }
+            
+            painDescriptor.textContent = description;
+            painDescriptor.style.backgroundColor = bgColor;
+            painDescriptor.style.color = textColor;
+        }
+
+        function recordAssessment() {
+            const patientId = document.getElementById('patientId').value;
+            const date = document.getElementById('assessmentDate').value;
+            const score = (slider.value / 10).toFixed(1);
+            const now = new Date();
+            const time = now.toLocaleTimeString();
+            
+            if (!patientId) {
+                alert('Please enter a Patient ID');
+                return;
+            }
+            
+            if (!date) {
+                alert('Please select an assessment date');
+                return;
+            }
+            
+            let classification = '';
+            const numScore = parseFloat(score);
+            if (numScore === 0) classification = 'No Pain';
+            else if (numScore <= 3) classification = 'Mild Pain';
+            else if (numScore <= 6) classification = 'Moderate Pain';
+            else if (numScore <= 8) classification = 'Severe Pain';
+            else classification = 'Very Severe Pain';
+            
+            document.getElementById('resultPatientId').textContent = patientId;
+            document.getElementById('resultDate').textContent = date;
+            document.getElementById('resultTime').textContent = time;
+            document.getElementById('resultScore').textContent = score;
+            document.getElementById('resultClassification').textContent = classification;
+            
+            document.getElementById('results').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

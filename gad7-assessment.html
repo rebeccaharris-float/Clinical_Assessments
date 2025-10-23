@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAD-7 - Generalized Anxiety Disorder Assessment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #2196F3;
+            padding-bottom: 10px;
+        }
+        .instructions {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .patient-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #fafafa;
+            border-radius: 5px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .question-container {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #fafafa;
+            border-radius: 5px;
+            border-left: 4px solid #2196F3;
+        }
+        .question {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background-color: white;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option:hover {
+            border-color: #2196F3;
+            background-color: #e3f2fd;
+        }
+        .option input[type="radio"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .option.selected {
+            border-color: #2196F3;
+            background-color: #e3f2fd;
+            font-weight: bold;
+        }
+        button {
+            background-color: #2196F3;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #1976D2;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            display: none;
+        }
+        .score-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .score-value {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .severity-mild {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+        .severity-moderate {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+        .severity-moderately-severe {
+            background-color: #ffe0b2;
+            color: #e65100;
+        }
+        .severity-severe {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        .interpretation {
+            background-color: #e8eaf6;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .error {
+            color: #d32f2f;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+        .progress {
+            margin: 20px 0;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #2196F3;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GAD-7: Generalized Anxiety Disorder Assessment</h1>
+        
+        <div class="instructions">
+            <strong>Instructions:</strong> Over the last 2 weeks, how often have you been bothered by the following problems?
+        </div>
+
+        <div class="patient-info">
+            <div class="form-group">
+                <label for="patientId">Patient ID:</label>
+                <input type="text" id="patientId" placeholder="Enter patient ID">
+            </div>
+            <div class="form-group">
+                <label for="assessmentDate">Assessment Date:</label>
+                <input type="date" id="assessmentDate">
+            </div>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">0 of 7 questions answered</div>
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <div class="question-container">
+            <div class="question">1. Feeling nervous, anxious, or on edge</div>
+            <div class="options">
+                <label class="option" data-question="1" data-value="0">
+                    <input type="radio" name="q1" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="1" data-value="1">
+                    <input type="radio" name="q1" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="1" data-value="2">
+                    <input type="radio" name="q1" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="1" data-value="3">
+                    <input type="radio" name="q1" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">2. Not being able to stop or control worrying</div>
+            <div class="options">
+                <label class="option" data-question="2" data-value="0">
+                    <input type="radio" name="q2" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="2" data-value="1">
+                    <input type="radio" name="q2" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="2" data-value="2">
+                    <input type="radio" name="q2" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="2" data-value="3">
+                    <input type="radio" name="q2" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">3. Worrying too much about different things</div>
+            <div class="options">
+                <label class="option" data-question="3" data-value="0">
+                    <input type="radio" name="q3" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="3" data-value="1">
+                    <input type="radio" name="q3" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="3" data-value="2">
+                    <input type="radio" name="q3" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="3" data-value="3">
+                    <input type="radio" name="q3" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">4. Trouble relaxing</div>
+            <div class="options">
+                <label class="option" data-question="4" data-value="0">
+                    <input type="radio" name="q4" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="4" data-value="1">
+                    <input type="radio" name="q4" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="4" data-value="2">
+                    <input type="radio" name="q4" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="4" data-value="3">
+                    <input type="radio" name="q4" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">5. Being so restless that it's hard to sit still</div>
+            <div class="options">
+                <label class="option" data-question="5" data-value="0">
+                    <input type="radio" name="q5" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="5" data-value="1">
+                    <input type="radio" name="q5" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="5" data-value="2">
+                    <input type="radio" name="q5" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="5" data-value="3">
+                    <input type="radio" name="q5" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">6. Becoming easily annoyed or irritable</div>
+            <div class="options">
+                <label class="option" data-question="6" data-value="0">
+                    <input type="radio" name="q6" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="6" data-value="1">
+                    <input type="radio" name="q6" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="6" data-value="2">
+                    <input type="radio" name="q6" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="6" data-value="3">
+                    <input type="radio" name="q6" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question">7. Feeling afraid as if something awful might happen</div>
+            <div class="options">
+                <label class="option" data-question="7" data-value="0">
+                    <input type="radio" name="q7" value="0">
+                    <span>Not at all (0)</span>
+                </label>
+                <label class="option" data-question="7" data-value="1">
+                    <input type="radio" name="q7" value="1">
+                    <span>Several days (1)</span>
+                </label>
+                <label class="option" data-question="7" data-value="2">
+                    <input type="radio" name="q7" value="2">
+                    <span>More than half the days (2)</span>
+                </label>
+                <label class="option" data-question="7" data-value="3">
+                    <input type="radio" name="q7" value="3">
+                    <span>Nearly every day (3)</span>
+                </label>
+            </div>
+        </div>
+
+        <button id="calculateBtn" onclick="calculateScore()">Calculate GAD-7 Score</button>
+        
+        <div class="results" id="results">
+            <h2>Assessment Results</h2>
+            <p><strong>Patient ID:</strong> <span id="resultPatientId"></span></p>
+            <p><strong>Date:</strong> <span id="resultDate"></span></p>
+            <p><strong>Time:</strong> <span id="resultTime"></span></p>
+            
+            <div class="score-box" id="scoreBox">
+                <div>GAD-7 Total Score</div>
+                <div class="score-value" id="totalScore">0</div>
+                <div id="severityLevel"></div>
+            </div>
+            
+            <div class="interpretation">
+                <h3>Clinical Interpretation</h3>
+                <div id="interpretation"></div>
+            </div>
+            
+            <h3>Individual Item Scores</h3>
+            <div id="itemScores"></div>
+        </div>
+    </div>
+
+    <script>
+        const dateInput = document.getElementById('assessmentDate');
+        dateInput.valueAsDate = new Date();
+
+        // Handle option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.getAttribute('data-question');
+                const radioName = 'q' + question;
+                
+                // Remove selected class from all options in this question
+                document.querySelectorAll(`.option[data-question="${question}"]`).forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // Check the radio button
+                this.querySelector('input[type="radio"]').checked = true;
+                
+                updateProgress();
+            });
+        });
+
+        function updateProgress() {
+            let answered = 0;
+            for (let i = 1; i <= 7; i++) {
+                if (document.querySelector(`input[name="q${i}"]:checked`)) {
+                    answered++;
+                }
+            }
+            
+            const percentage = (answered / 7) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${answered} of 7 questions answered`;
+        }
+
+        function calculateScore() {
+            const patientId = document.getElementById('patientId').value;
+            const date = document.getElementById('assessmentDate').value;
+            const errorDiv = document.getElementById('error');
+            
+            errorDiv.style.display = 'none';
+            
+            if (!patientId) {
+                errorDiv.textContent = 'Please enter a Patient ID';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!date) {
+                errorDiv.textContent = 'Please select an assessment date';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            let totalScore = 0;
+            let allAnswered = true;
+            const itemScores = [];
+            
+            for (let i = 1; i <= 7; i++) {
+                const answer = document.querySelector(`input[name="q${i}"]:checked`);
+                if (answer) {
+                    const score = parseInt(answer.value);
+                    totalScore += score;
+                    itemScores.push({question: i, score: score});
+                } else {
+                    allAnswered = false;
+                }
+            }
+            
+            if (!allAnswered) {
+                errorDiv.textContent = 'Please answer all questions before calculating the score';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            const now = new Date();
+            const time = now.toLocaleTimeString();
+            
+            document.getElementById('resultPatientId').textContent = patientId;
+            document.getElementById('resultDate').textContent = date;
+            document.getElementById('resultTime').textContent = time;
+            document.getElementById('totalScore').textContent = totalScore;
+            
+            const scoreBox = document.getElementById('scoreBox');
+            scoreBox.className = 'score-box';
+            
+            let severity = '';
+            let interpretation = '';
+            
+            if (totalScore <= 4) {
+                severity = 'Minimal Anxiety';
+                scoreBox.classList.add('severity-mild');
+                interpretation = '<p><strong>Score Range: 0-4 (Minimal Anxiety)</strong></p>' +
+                    '<p>The score suggests minimal anxiety symptoms. No treatment is typically necessary at this level.</p>';
+            } else if (totalScore <= 9) {
+                severity = 'Mild Anxiety';
+                scoreBox.classList.add('severity-moderate');
+                interpretation = '<p><strong>Score Range: 5-9 (Mild Anxiety)</strong></p>' +
+                    '<p>The score suggests mild anxiety symptoms. Watchful waiting and follow-up may be appropriate. ' +
+                    'Consider self-help resources or brief counseling.</p>';
+            } else if (totalScore <= 14) {
+                severity = 'Moderate Anxiety';
+                scoreBox.classList.add('severity-moderately-severe');
+                interpretation = '<p><strong>Score Range: 10-14 (Moderate Anxiety)</strong></p>' +
+                    '<p>The score suggests moderate anxiety symptoms. Treatment is recommended, which may include ' +
+                    'psychotherapy, medication, or both. Clinical assessment is advised.</p>';
+            } else {
+                severity = 'Severe Anxiety';
+                scoreBox.classList.add('severity-severe');
+                interpretation = '<p><strong>Score Range: 15-21 (Severe Anxiety)</strong></p>' +
+                    '<p>The score suggests severe anxiety symptoms. Active treatment with psychotherapy and/or medication ' +
+                    'is strongly recommended. Immediate clinical assessment is advised.</p>';
+            }
+            
+            document.getElementById('severityLevel').textContent = severity;
+            document.getElementById('interpretation').innerHTML = interpretation;
+            
+            let itemScoresHTML = '<ul>';
+            itemScores.forEach(item => {
+                itemScoresHTML += `<li>Question ${item.question}: ${item.score} points</li>`;
+            });
+            itemScoresHTML += '</ul>';
+            document.getElementById('itemScores').innerHTML = itemScoresHTML;
+            
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
